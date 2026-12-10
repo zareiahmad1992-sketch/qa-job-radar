@@ -29,7 +29,6 @@ FIELD_RULES = [
     (("last name", "surname", "family name", "lastname", "last_name"), "last_name"),
     (("email", "e-mail"), "email"),
     (("phone", "mobile", "telephone"), "phone"),
-    (("location", "city", "address"), "location"),
     (("linkedin", "linked in"), "linkedin"),
     (("portfolio", "website", "personal site"), "portfolio"),
     (("cover letter", "coverletter", "motivation"), "cover_letter"),
@@ -70,12 +69,17 @@ def main() -> int:
     if not resume.is_file():
         raise SystemExit(f"CV file not found: {resume}")
 
-    Path(args.profile_dir).expanduser().mkdir(parents=True, exist_ok=True)
+    profile_dir = Path(args.profile_dir).expanduser()
+    profile_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        profile_dir.chmod(0o700)
+    except OSError:
+        pass
     filled, skipped, uploaded = [], [], False
 
     with sync_playwright() as p:
         context = p.chromium.launch_persistent_context(
-            user_data_dir=str(Path(args.profile_dir).expanduser()),
+            user_data_dir=str(profile_dir),
             headless=False,
             accept_downloads=False,
         )
@@ -101,9 +105,24 @@ def main() -> int:
                 if typ in {"submit", "button", "reset", "checkbox", "radio", "password"}:
                     continue
                 if typ == "file":
-                    field.set_input_files(str(resume))
-                    uploaded = True
-                    filled.append("CV upload")
+                    file_bits = " ".join([
+                        field.get_attribute("aria-label") or "",
+                        field.get_attribute("name") or "",
+                        field.get_attribute("id") or "",
+                        field.get_attribute("accept") or "",
+                    ]).lower()
+                    fid = field.get_attribute("id")
+                    if fid:
+                        label = page.locator(f'label[for="{fid}"]')
+                        if label.count():
+                            file_bits += " " + label.first.inner_text().lower()
+                    if not uploaded and any(term in file_bits for term in
+                                             ("resume", "cv", "curriculum", "application/pdf")):
+                        field.set_input_files(str(resume))
+                        uploaded = True
+                        filled.append("CV upload")
+                    else:
+                        skipped.append("unidentified file upload (not auto-filled)")
                     continue
 
                 bits = [
@@ -133,6 +152,7 @@ def main() -> int:
                 skipped.append(f"field {i+1}: {type(exc).__name__}")
 
         print("\nFilled: " + (", ".join(filled) if filled else "none"))
+        print("CV uploaded: " + ("yes" if uploaded else "no matching CV upload field found"))
         print("Needs manual review: " + (", ".join(skipped[:20]) if skipped else "none detected"))
         print("Review every field, especially work authorisation, salary, declarations and screening questions.")
         print("No submit button has been clicked.")
