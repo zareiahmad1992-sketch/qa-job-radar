@@ -50,6 +50,67 @@ def load_json(path: str) -> dict[str, Any]:
         raise ValueError(f"{path} must contain a JSON object")
     return data
 
+def fill_application_form(page, profile: dict[str, Any], resume: Path):
+    """Fill only clearly identified fields; never answer legal/screening questions."""
+    filled, skipped, uploaded = [], [], False
+    controls = page.locator("input:not([type=hidden]), textarea, select")
+    for i in range(controls.count()):
+        field = controls.nth(i)
+        try:
+            if not field.is_visible() or not field.is_enabled():
+                continue
+            typ = (field.get_attribute("type") or "").lower()
+            if typ in {"submit", "button", "reset", "checkbox", "radio", "password"}:
+                continue
+            if typ == "file":
+                file_bits = " ".join([
+                    field.get_attribute("aria-label") or "",
+                    field.get_attribute("name") or "",
+                    field.get_attribute("id") or "",
+                    field.get_attribute("accept") or "",
+                ]).lower()
+                fid = field.get_attribute("id")
+                if fid:
+                    label = page.locator(f'label[for="{fid}"]')
+                    if label.count():
+                        file_bits += " " + label.first.inner_text().lower()
+                if not uploaded and any(term in file_bits for term in
+                                         ("resume", "cv", "curriculum", "application/pdf")):
+                    field.set_input_files(str(resume))
+                    uploaded = True
+                    filled.append("CV upload")
+                else:
+                    skipped.append("unidentified file upload (not auto-filled)")
+                continue
+
+            bits = [
+                field.get_attribute("aria-label") or "",
+                field.get_attribute("placeholder") or "",
+                field.get_attribute("name") or "",
+                field.get_attribute("id") or "",
+            ]
+            fid = field.get_attribute("id")
+            if fid:
+                label = page.locator(f'label[for="{fid}"]')
+                if label.count():
+                    bits.append(label.first.inner_text())
+            key, value = identify_field(" ".join(bits), profile)
+            if not key:
+                skipped.append(" / ".join(x for x in bits if x)[:90] or f"field {i+1}")
+                continue
+            if field.evaluate("(el) => el.tagName.toLowerCase()") == "select":
+                try:
+                    field.select_option(label=value)
+                except Exception:
+                    field.select_option(value=value)
+            else:
+                field.fill(value)
+            filled.append(key)
+        except Exception as exc:
+            skipped.append(f"field {i+1}: {type(exc).__name__}")
+    return filled, skipped, uploaded
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Fill a job application for review.")
     parser.add_argument("--job", required=True, help="JSON file containing title/company/url")
@@ -95,61 +156,7 @@ def main() -> int:
             context.close()
             return 2
 
-        controls = page.locator("input:not([type=hidden]), textarea, select")
-        for i in range(controls.count()):
-            field = controls.nth(i)
-            try:
-                if not field.is_visible() or not field.is_enabled():
-                    continue
-                typ = (field.get_attribute("type") or "").lower()
-                if typ in {"submit", "button", "reset", "checkbox", "radio", "password"}:
-                    continue
-                if typ == "file":
-                    file_bits = " ".join([
-                        field.get_attribute("aria-label") or "",
-                        field.get_attribute("name") or "",
-                        field.get_attribute("id") or "",
-                        field.get_attribute("accept") or "",
-                    ]).lower()
-                    fid = field.get_attribute("id")
-                    if fid:
-                        label = page.locator(f'label[for="{fid}"]')
-                        if label.count():
-                            file_bits += " " + label.first.inner_text().lower()
-                    if not uploaded and any(term in file_bits for term in
-                                             ("resume", "cv", "curriculum", "application/pdf")):
-                        field.set_input_files(str(resume))
-                        uploaded = True
-                        filled.append("CV upload")
-                    else:
-                        skipped.append("unidentified file upload (not auto-filled)")
-                    continue
-
-                bits = [
-                    field.get_attribute("aria-label") or "",
-                    field.get_attribute("placeholder") or "",
-                    field.get_attribute("name") or "",
-                    field.get_attribute("id") or "",
-                ]
-                fid = field.get_attribute("id")
-                if fid:
-                    label = page.locator(f'label[for="{fid}"]')
-                    if label.count():
-                        bits.append(label.first.inner_text())
-                key, value = identify_field(" ".join(bits), profile)
-                if not key:
-                    skipped.append(" / ".join(x for x in bits if x)[:90] or f"field {i+1}")
-                    continue
-                if field.evaluate("(el) => el.tagName.toLowerCase()") == "select":
-                    try:
-                        field.select_option(label=value)
-                    except Exception:
-                        field.select_option(value=value)
-                else:
-                    field.fill(value)
-                filled.append(key)
-            except Exception as exc:
-                skipped.append(f"field {i+1}: {type(exc).__name__}")
+        filled, skipped, uploaded = fill_application_form(page, profile, resume)
 
         print("\nFilled: " + (", ".join(filled) if filled else "none"))
         print("CV uploaded: " + ("yes" if uploaded else "no matching CV upload field found"))
