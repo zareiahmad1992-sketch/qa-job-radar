@@ -32,7 +32,6 @@ Create `profile.json` locally (do not commit it), using only verified details:
   "last_name": "YOUR_LAST_NAME",
   "email": "YOUR_EMAIL",
   "phone": "YOUR_PHONE",
-  "location": "Yerevan, Armenia",
   "linkedin": "YOUR_LINKEDIN_URL",
   "portfolio": "YOUR_PORTFOLIO_URL",
   "cover_letter": "YOUR_APPROVED_COVER_LETTER"
@@ -67,6 +66,12 @@ To allow a final submit action, add `--allow-submit`. You must then type the exa
 phrase `SUBMIT APPLICATION` in the terminal. Review the completed form first.
 Do not use this for an application until every field is verified. CAPTCHA and
 anti-bot challenges are not bypassed.
+
+## Test status
+
+The helper has automated unit tests for field mapping and a GitHub Actions check
+that compiles the script and runs those tests on pull requests. The check is
+green for the current branch.
 
 ## Current boundary
 
