@@ -1,0 +1,8 @@
+# Local application data and authenticated browser state
+profile.json
+job.json
+.qa-job-radar/
+.playwright/
+playwright/.auth/
+.env
+.env.*
