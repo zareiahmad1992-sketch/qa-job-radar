@@ -40,7 +40,7 @@ class BrowserFormSmokeTests(unittest.TestCase):
                 self.assertEqual(page.locator("#email").input_value(), "ahmad@example.com")
                 self.assertEqual(page.locator("#eligibility").input_value(), "")
                 self.assertFalse(page.locator('input[name="declaration"]').is_checked())
-                self.assertEqual(page.locator("#resume").input_value().split("/")[-1], "cv.pdf")
+                self.assertEqual(page.locator("#resume").evaluate("(el) => el.files[0].name"), "cv.pdf")
                 self.assertTrue(uploaded)
                 self.assertIn("first_name", filled)
                 self.assertTrue(any("work_authorization" in item for item in skipped))
