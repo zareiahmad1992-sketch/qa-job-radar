@@ -21,6 +21,7 @@
  "ambu|softwaretestengineerapplicationsw": "2026-12-10",
  "aon|qaengineer": "2026-11-27",
  "aptiv|aiqaevaluationengineer": "2026-12-02",
+ "arascorporation|seniortestengineermfd": "2026-12-17",
  "aristocrat|qaengineer": "2026-12-05",
  "assaabloygroup|systemtestengineer": "2026-11-29",
  "atfinity|qaengineer3yearsexperience": "2026-11-30",
@@ -54,6 +55,7 @@
  "covetrus|qualityassuranceengineer": "2026-12-03",
  "cscomputersystems|qaengineermidlevel": "2026-12-05",
  "customssupportgroup|customsaiintegrationautomationengineerfrance": "2026-12-16",
+ "dachser|qualityengineermfxitdachserplatformporto": "2026-12-17",
  "danfoss|projectqualityengineer": "2026-12-07",
  "danfoss|qualityengineerapqpproductquality": "2026-12-06",
  "danskespil|agiltestermedfokuspaiogtestautomatisering": "2026-11-28",
@@ -251,6 +253,7 @@
  "societegeneraleglobalsolutioncentre|partnerqualityassuranceengineerwithfrench": "2026-12-04",
  "softconstruct|aiautomationengineer": "seed:sheet",
  "softconstruct|qualityassuranceengineer": "seed:sheet",
+ "softwaremind|seniortestengineer": "2026-12-17",
  "sogeti|testautomationengineerqualityengineeringai": "2026-12-06",
  "sperasoft|juniorfunctionaltester": "seed:sheet",
  "spotwaresystems|fullstackqaengineerjavatcpsocketbasedintegrations": "2026-12-05",
@@ -284,6 +287,7 @@
  "tuxcare|qaengineer": "2026-11-27",
  "twoday|testautomationengineer": "2026-11-26",
  "txtquence|juniortestengineer": "2026-12-05",
+ "ubiquitiinc|manualqaengineer": "2026-12-17",
  "ubiquitiinc|manualqaengineerwebmobile": "2026-11-26",
  "ubiquitiinc|qaautomationengineerjavascript": "2026-11-30",
  "ubiquitiinc|qaautomationengineerpython": "2026-11-30",
@@ -296,6 +300,7 @@
  "version1|qatestanalyst": "2026-12-02",
  "vmlenterprisesolutions|seniorqaengineer": "2026-11-27",
  "vontier|testengineerpaymentintegrationqaautomation": "2026-12-05",
+ "wallester|mobileqaengineer": "2026-12-17",
  "whereweworkjobs|juniormanualqaengineer": "2026-12-06",
  "whiteboneexperiencemanagement|cxandserviceqaspecialist": "2026-12-04",
  "withustechnologyfactory|qaengineertestautomation": "2026-12-05",
@@ -311,5 +316,6 @@
  "xsolla|middleqaengineer": "2026-11-23",
  "zealnetwork|seniorqualityassuranceengineerfmd": "2026-11-26",
  "zertificonsolutionsgmbh|srpythontestautomationengineerfmdatanestablisheditsecuritycompany": "2026-12-02",
- "zeyro|qaengineer": "seed:sheet"
+ "zeyro|qaengineer": "seed:sheet",
+ "zyte|seniordataqaengineerremote": "2026-12-17"
 }
